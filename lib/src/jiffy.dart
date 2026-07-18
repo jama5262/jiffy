@@ -294,9 +294,29 @@ class Jiffy {
     return _cachedLocale = Locale(
       code: currentLocale,
       startOfWeek: getStartOfWeek(currentLocale),
-      ordinals: getOrdinals(currentLocale),
-      relativeDateTime: getRelativeDateTime(currentLocale),
+      ordinals: _ordinalsOrEmpty(currentLocale),
+      relativeDateTime: _relativeDateTimeOrEnglish(currentLocale),
     );
+  }
+
+  // A valid Intl locale can lack Jiffy's built-in ordinal or relative-time
+  // data. Resolving those eagerly made even Jiffy.now() throw under such a
+  // locale. Fall back instead of throwing: no ordinal suffix, English relative
+  // phrasing. The direct resolvers are unchanged and still throw when queried.
+  static Ordinals _ordinalsOrEmpty(String locale) {
+    try {
+      return getOrdinals(locale);
+    } on JiffyException {
+      return Ordinals(first: '', second: '', third: '', nth: '');
+    }
+  }
+
+  static RelativeDateTime _relativeDateTimeOrEnglish(String locale) {
+    try {
+      return getRelativeDateTime(locale);
+    } on JiffyException {
+      return getRelativeDateTime('en');
+    }
   }
 
   void _initializeDateTime(Object? input, String? pattern, bool isUtc) {
