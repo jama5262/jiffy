@@ -115,6 +115,59 @@ void main() {
       });
     }
 
+    test('Should parse ISO date without pattern as UTC when isUtc is true', () {
+      // Setup
+      final input = '1997-09-23';
+
+      // Execute
+      final actualDateTime = underTest.fromString(input, null, locale, true);
+
+      // Verify
+      expect(actualDateTime.isUtc, isTrue);
+      expect(actualDateTime, DateTime.utc(1997, 9, 23));
+    });
+
+    test('Should parse slash date without pattern as UTC when isUtc is true',
+        () {
+      // Setup
+      final input = '1997/09/23';
+
+      // Execute
+      final actualDateTime = underTest.fromString(input, null, locale, true);
+
+      // Verify
+      expect(actualDateTime.isUtc, isTrue);
+      expect(actualDateTime, DateTime.utc(1997, 9, 23));
+    });
+
+    test(
+        'Should parse naive datetime without pattern as local when isUtc is '
+        'false', () {
+      // Setup
+      final input = '1997-09-23';
+
+      // Execute
+      final actualDateTime = underTest.fromString(input, null, locale, false);
+
+      // Verify
+      expect(actualDateTime.isUtc, isFalse);
+      expect(actualDateTime, DateTime(1997, 9, 23));
+    });
+
+    test(
+        'Should preserve the instant of a timezone-aware input regardless of '
+        'isUtc', () {
+      // Setup
+      final input = '2025-03-22T14:30:00Z';
+
+      // Execute
+      final actualDateTime = underTest.fromString(input, null, locale, false);
+
+      // Verify
+      expect(actualDateTime.isUtc, isTrue);
+      expect(actualDateTime, DateTime.utc(2025, 3, 22, 14, 30));
+    });
+
     test('Should throw JiffyException if input datetime cannot be parsed', () {
       // Setup
       final input = 'invalid-input-date-time';

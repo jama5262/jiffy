@@ -25,10 +25,16 @@ class Parser {
     }
 
     if (_matchesSlashStringDateTime(input)) {
-      return _parseString(locale.code, input, 'yyyy/MM/dd');
+      return _parseString(locale.code, input, 'yyyy/MM/dd')
+          .copyWith(isUtc: isUtc);
     } else if (_matchesIsoDateTime(input) ||
         _matchesDartStringDateTime(input)) {
-      return DateTime.parse(input);
+      final parsed = DateTime.parse(input);
+      // When the input carries a timezone (a trailing `Z` or a `+hh:mm`
+      // offset), `DateTime.parse` already returns the correct UTC instant,
+      // so it must be preserved as-is. Only naive inputs (no timezone
+      // information) should honor the [isUtc] flag.
+      return parsed.isUtc ? parsed : parsed.copyWith(isUtc: isUtc);
     } else {
       throw JiffyException(
           'Could not read date time of input `$input`, try using a pattern, '
